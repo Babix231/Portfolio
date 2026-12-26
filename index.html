@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sabri Ouadah</title>
+<meta name="claude:search" content="Personal portfolio of Sabri Ouadah, a developer who works on games, robots, websites and graphics. It opens on his desk seen from above, with photos and objects you can drag; below are his projects with a playable Snake, a live ray tracer, a robot arm to drive, a record player and travel photos. Light grey desk, navy text, red accent.">
+<meta name="description" content="Developer. Games, robots, websites, ray tracers.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sabri Ouadah">
+<meta property="og:description" content="Developer. Games, robots, websites, ray tracers.">
+<meta property="og:url" content="https://babix231.github.io/Portfolio/">
+<meta property="og:image" content="https://babix231.github.io/Portfolio/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/s-llama.webp">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<main>
+
+<section class="desk" id="desk" aria-label="My desk">
+  <div class="intro">
+    <h1>Sabri Ouadah</h1>
+    <p>I’m a developer and I like getting into everything. Slot games, a robot arm, a hijab shop, a ray tracer. This is my desk, go through it.</p>
+  </div>
+  <div id="things"></div>
+</section>
+
+<section class="story" id="about">
+  <img src="assets/p-wordle.webp" width="1000" height="1333" alt="Me holding two printed Wordle grids" loading="lazy">
+  <div class="text">
+    <h2>How I got here</h2>
+    <p>I did not start with code. In high school I studied sales. In 2020 I designed flyers for an agency in Metz and looked after their website.</p>
+    <p>In 2021 I joined Epitech in Nancy and spent my first years in C and C++. Later I studied in Kuala Lumpur, with some machine learning on the side. Today I touch a bit of everything: games, robotics, 3D, websites. That is how I like it.</p>
+    <p>And yes, I print my Wordles.</p>
+  </div>
+</section>
+
+<section class="games" id="games">
+  <div class="text">
+    <h2>Games I make</h2>
+    <p>I make slot games at my studio, NPC Studio. Each one starts from a character and a rule that suits them. A piñata llama lights up the cells you win on. A lazy alien leaves crop circles that keep doubling. Click them, they react.</p>
+    <p>We do all of it ourselves: the maths in Python and Rust, the game in PixiJS and Svelte, the animation, the sound.</p>
+    <p class="note">Real money slots, for adults only (18+).</p>
+  </div>
+  <div class="cast" id="cast"></div>
+</section>
+
+<section class="arm" id="robot-arm">
+  <canvas id="arm3d" aria-label="3D model of the robot arm"></canvas>
+  <div class="text">
+    <h2>A robot arm</h2>
+    <p>We drew this one part by part at Fasm Robotics, down to the gears inside each joint. There is also a web page that controls it. These are the real parts, so take the controls.</p>
+    <div id="joints"></div>
+    <p><a href="https://github.com/Fasm-Robotics" target="_blank" rel="noopener">Fasm Robotics on GitHub</a></p>
+  </div>
+</section>
+
+<section class="web" id="websites">
+  <div class="text"><h2>Websites, for people who need one</h2></div>
+  <article id="start-jobs">
+    <img class="shot" src="assets/w-startjobs.webp" width="1500" height="938" alt="Start&Jobs home page: Ici commence l’emploi" loading="lazy">
+    <img class="phone" src="assets/w-startjobs-phone.webp" width="560" height="1212" alt="The same page on a phone" loading="lazy">
+    <div class="text">
+      <h3>Start&amp;Jobs</h3>
+      <p>The site of a job agency in the east of France. The offers live in their recruiting software, and that software charges for frequent reads. So the site takes a copy once an hour and serves everyone from it.</p>
+      <p class="note">Next.js and TypeScript, no database</p>
+    </div>
+  </article>
+  <article id="sabr">
+    <div class="sabr"><img src="assets/w-sabr-logo.webp" width="700" height="392" alt="SABR" loading="lazy"><img src="assets/o-scarf.webp" width="800" height="807" alt="" loading="lazy"></div>
+    <div class="text">
+      <h3>SABR</h3>
+      <p>A shop for premium hijabs. Sabr means patience in Arabic. I wrote the Shopify theme by hand, with a lot of empty space so that the fabric is what you look at.</p>
+      <p class="note">Shopify, Liquid, CSS</p>
+    </div>
+  </article>
+  <article id="recre">
+    <img class="shot" src="assets/w-recre.webp" width="1500" height="938" alt="Récré home page with its list of games" loading="lazy">
+    <div class="text">
+      <h3>Récré</h3>
+      <p>Party games to play with my friends when we are not in the same room. You open a room, send the code, and everyone joins. Four games work: Codenames, GeoQuizz, Undercover and Connections.</p>
+      <p class="note">React, Fastify and Socket.IO</p>
+    </div>
+  </article>
+</section>
+
+<section class="school" id="arcade">
+  <div class="console">
+    <img src="assets/o-handheld.webp" width="922" height="1164" alt="A handheld console">
+    <canvas id="snake" width="720" height="640" aria-label="Snake. Use the arrow keys."></canvas>
+    <div id="pad"><button data-d="u" aria-label="Up"></button><button data-d="l" aria-label="Left"></button><button data-d="r" aria-label="Right"></button><button data-d="d" aria-label="Down"></button><button data-d="skin" aria-label="Change the renderer"></button></div>
+  </div>
+  <div class="text">
+    <h2>One Snake, several screens</h2>
+    <p>At Epitech we had to write an arcade in C++ where the graphics library can be swapped in the middle of a game. The snake must not notice.</p>
+    <p>Play with the arrow keys or the cross. The red buttons change the renderer.</p>
+    <p>Made with Aristide Lefeuvre and Mohsine Fajli. <a href="https://github.com/Babix231/Arcade-Epitech" target="_blank" rel="noopener">Read the code</a></p>
+  </div>
+</section>
+
+<section class="rays" id="raytracer">
+  <canvas id="rays" width="900" height="420" aria-label="A ray traced cube. Drag to turn it."></canvas>
+  <div class="text">
+    <h2>A ray tracer</h2>
+    <p>The picture above is being computed by your browser, one ray at a time. Drag it, let go, and it cleans itself up. The first version was in C++, in my second year, and a Rubik’s cube was already the test scene.</p>
+    <p><span id="passes">Starting</span>. <a href="https://github.com/Babix231/Raytracer-Epitech" target="_blank" rel="noopener">Read the C++ version</a></p>
+  </div>
+</section>
+
+<section class="music" id="music">
+  <div class="text">
+    <h2>On repeat right now</h2>
+    <div id="now">Pick a record.</div>
+  </div>
+  <div class="deck" id="deck">
+    <img src="assets/o-deck.webp" width="1019" height="808" alt="">
+    <div class="disc"><div class="label"></div></div>
+    <img class="needle" src="assets/o-tonearm.webp" width="700" height="721" alt="">
+    <button id="play" aria-label="Play or stop"></button>
+  </div>
+  <div class="crate" id="crate"></div>
+</section>
+
+<section class="places" id="places">
+  <div class="text"><h2>Places</h2></div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Travel photos"></div>
+</section>
+
+</main>
+<footer id="contact">
+  <p class="big">Write to me</p>
+  <p><a href="mailto:sabri.ouadah@epitech.eu">sabri.ouadah@epitech.eu</a></p>
+  <p><a href="https://github.com/Babix231" target="_blank" rel="noopener">GitHub</a></p>
+</footer>
+<dialog id="photo"><img alt=""><p></p></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
