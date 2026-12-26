@@ -1,18 +1,18 @@
 // The desk: things you can pick up, move and open.
 import { THINGS, PHOTOS } from './content.js';
 
-export function setupDesk(root, openPhoto) {
+export function setupDesk(root, open) {
   const desk = root.parentElement;
   let top = 1;
   const items = THINGS.map((t) => {
     const photo = t.photo && PHOTOS.find((p) => p.id === t.photo);
-    const el = document.createElement(t.to ? 'a' : 'button');
-    el.className = 'thing';
-    if (t.to) el.href = '#' + t.to; else el.type = 'button';
+    const el = document.createElement('a');
+    el.className = 'thing'; el.href = '#' + (photo ? 'places' : t.open);
     const name = photo ? photo.where : t.name;
     el.setAttribute('aria-label', name);
-    const inner = photo ? `<div class="in print"><img src="${photo.src}" alt="" draggable="false"></div>`
-      : t.phone ? `<div class="in handy"><img src="${t.phone}" alt="" draggable="false"></div>`
+    const pic = (cls, src) => `<div class="in ${cls}"><img src="${src}" alt="" draggable="false"></div>`;
+    const inner = photo ? pic('print', photo.src) : t.print ? pic('print', t.print) : t.tablet ? pic('tablet', t.tablet)
+      : t.player ? '<div class="in handy"><div class="mini"><i class="art"></i><b></b><em></em><u></u></div></div>'
       : `<img class="in" src="assets/${t.img}.webp" alt="" draggable="false">`;
     el.innerHTML = `${inner}<span></span>`;
     el.lastChild.textContent = name;
@@ -34,7 +34,7 @@ export function setupDesk(root, openPhoto) {
     const end = () => { from = null; el.classList.remove('held'); };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('dragstart', (e) => e.preventDefault());
-    el.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } else if (photo) openPhoto(photo); });
+    el.addEventListener('click', (e) => { e.preventDefault(); if (moved) moved = false; else open(photo ? 'places' : t.open, e, photo); });
     return it;
   });
   const put = (it) => { it.el.style.transform = `translate(${it.x + it.dx}px,${it.y + it.dy}px) rotate(${it.r}deg)`; };

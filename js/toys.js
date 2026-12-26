@@ -80,7 +80,7 @@ export function snake(canvas, pad) {
     if (d[0] + last[0] || d[1] + last[1]) { if (d !== last && queue.length < 3) queue.push(d); }
   };
   const KEYS = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', KeyW: 'u', KeyS: 'd', KeyA: 'l', KeyD: 'r' };
-  const key = (e) => { const k = KEYS[e.code]; if (k && canvas.seen && !/^(INPUT|DIALOG)$/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); turn(k); } };
+  const key = (e) => { const k = KEYS[e.code]; if (k && canvas.seen && !/^INPUT$/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); turn(k); } };
   let from;
   addEventListener('keydown', key);
   canvas.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; play(); });

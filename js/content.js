@@ -9,22 +9,23 @@ export const PHOTOS = [
   { id: 'kl', src: 'assets/p-kl.webp', r: .75, where: 'Kuala Lumpur', when: 'June 2025' },
 ];
 
-// Things on the desk. wide and tall = [x %, y %, width, turn]. to = section, photo = opens the photo.
+// Things on the desk. open = the window it opens. wide and tall = [x %, y %, width, turn].
 export const THINGS = [
-  { img: 'o-jersey', ratio: 780 / 957, name: 'My jersey', wide: [-4, -13, 21, -13], tall: [-22, -7, 50, -14] },
-  { img: 'o-arm', ratio: 1.12, name: 'Robot arm', to: 'robot-arm', wide: [47, -7, 26, 0], tall: [40, -4, 62, 4] },
-  { img: 'o-headphones', ratio: 900 / 929, name: 'What I listen to', to: 'music', wide: [80, -5, 21, 14], tall: [68, 56, 46, 12] },
-  { photo: 'midi', wide: [5.5, 29, 17.5, -4], tall: [6, 60, 37, -5] },
-  { photo: 'shanghai', wide: [84.5, 39, 12, 6], tall: [40, 66, 28, 5] },
-  { photo: 'algiers', wide: [25.5, 69, 11.5, 5], tall: null },
-  { img: 'o-scarf', ratio: 800 / 807, name: 'SABR', to: 'sabr', wide: [37.5, 72, 17, -7], tall: [-8, 85, 38, -8] },
-  { img: 'o-handheld', ratio: 922 / 1164, name: 'Snake', to: 'arcade', wide: [-1.5, 71, 14, 11], tall: [72, 78, 36, 9] },
-  { img: 'o-cube', ratio: 620 / 632, name: 'Ray tracer', to: 'raytracer', wide: [16.5, 80, 10.5, -8], tall: [34, 89, 27, 0] },
-  { img: 'o-deck', ratio: 1019 / 808, name: 'What I listen to', to: 'music', wide: [68, 70, 27, -3], tall: null },
-  { phone: 'assets/w-startjobs-phone.webp', name: 'Start&Jobs', to: 'start-jobs', wide: [57, 66, 9.5, 4], tall: null },
-  { img: 'o-glasses', ratio: 760 / 489, name: 'My glasses', wide: [30, 1, 15.5, 7], tall: [0, 45, 36, -8] },
-  { img: 's-llama', ratio: .77, name: 'Loco Llama', to: 'games', wide: [23.5, 16, 7, -9], tall: [38, 48, 21, 7] },
-  { img: 's-gorp', ratio: .79, name: 'Crop Circle', to: 'games', wide: [74, 24, 7, 8], tall: null },
+  { img: 'o-arm', ratio: 1.12, name: 'Robot arm', open: 'robot-arm', wide: [46, -7, 27, 0], tall: [42, -3, 62, 4] },
+  { img: 'o-headphones', ratio: 900 / 929, name: 'Music', open: 'music', wide: [80, -5, 21, 14], tall: [-20, -5, 46, -16] },
+  { photo: 'tokyo', wide: [-1.5, -9, 13.5, -9], tall: null },
+  { photo: 'midi', wide: [6, 27, 17.5, -4], tall: [5, 55, 35, -5] },
+  { photo: 'shanghai', wide: [85, 40, 12, 6], tall: [66, 54, 29, 7] },
+  { photo: 'algiers', wide: [27.5, 75, 11, 5], tall: null },
+  { print: 'assets/p-wordle.webp', name: 'About me', open: 'about', wide: [71.500, 67, 13, -5], tall: [-6, 82, 29, -8] },
+  { tablet: 'assets/w-recre.webp', name: 'Récré, party games', open: 'recre', wide: [39.5, 76, 21, -3], tall: null },
+  { img: 'o-handheld', ratio: 922 / 1164, name: 'Snake', open: 'snake', wide: [-1.5, 71, 14, 11], tall: [73, 77, 34, 9] },
+  { img: 'o-cube', ratio: 620 / 632, name: 'Ray tracer', open: 'raytracer', wide: [16, 80, 10.5, -8], tall: [50, 88, 24, 0] },
+  { player: true, name: 'Music', open: 'music', wide: [61.5, 65.5, 9.4, 4], tall: [23, 76, 25, 4] },
+  { img: 'o-glasses', ratio: 760 / 489, name: 'About me', open: 'about', wide: [29, 2, 15.5, 7], tall: null },
+  { img: 's-llama', ratio: .77, name: 'Loco Llama', open: 'games', wide: [19.5, 11, 7, -9], tall: [40, 49, 20, 7] },
+  { img: 's-grump', ratio: .82, name: 'Just a Grump', open: 'games', wide: [87, 78, 9.5, 8], tall: null },
+  { img: 's-gorp', ratio: .79, name: 'Crop Circle', open: 'games', wide: [73.5, 24, 7, 8], tall: null },
 ];
 
 export const GAMES = [
@@ -34,15 +35,14 @@ export const GAMES = [
   { id: 'crop-circle', name: 'Crop Circle', sheet: { src: 'assets/gorp.webp', w: 312, idle: 8, re: 2 } },
 ];
 
-// My records. video = the artist's or label's own upload on YouTube.
-// The cover and the 30 s extract are found on Apple's catalogue from the artist and title (js/player.js),
-// or from apple, its number there, when the search does not find it.
+// My music. video = the artist's or label's own upload on YouTube.
+// apple = the song's number on Apple Music, where the cover and the 30 s extract come from. color, ink = the player's colours.
 export const RECORDS = [
-  { artist: 'Camila Cabello', title: 'I LUV IT', color: '#8fc7e8', video: 'rDG-6Ue_Qbw' },
-  { artist: 'Don Toliver', title: 'VOGUE', color: '#1c1c1f', ink: '#fff', video: '3WRzO0nFX4A' },
-  { artist: 'earfzilla', title: 'vintage vuitton', color: '#8a5a34', ink: '#fff', video: 'oR30PyN0CPg', apple: '6813270355' },
-  { artist: 'campthehills', title: 'freedom', color: '#5f7f5a', ink: '#fff', video: 'hPakgCdTGAA' },
-  { artist: 'daine', title: 'PQC', color: '#e85c9b', video: 'PuQJ4XEKpoU' },
-  { artist: 'fakemink', title: 'Night, Blooming Jasmine.', color: '#26345c', ink: '#fff', video: 'o3HWW9wxRWE', apple: '6804862326,6804863659' },
-  { artist: 'Tove Lo', title: 'Blood In Your Eyes', color: '#c0202b', ink: '#fff', video: 'UqdOZmMQfSk', apple: '6839092005,6831700338' },
+  { artist: 'Camila Cabello', title: 'I LUV IT', color: '#a9d3ea', ink: '#10202e', video: 'rDG-6Ue_Qbw', apple: 1745258030 },
+  { artist: 'Don Toliver', title: 'VOGUE', color: '#26262a', ink: '#fff', video: '3WRzO0nFX4A', apple: 6842594052 },
+  { artist: 'earfzilla', title: 'vintage vuitton', color: '#6d4527', ink: '#fff', video: 'oR30PyN0CPg', apple: 6813270355 },
+  { artist: 'campthehills', title: 'freedom', color: '#f3d23c', ink: '#231d05', video: 'hPakgCdTGAA', apple: 1839328591 },
+  { artist: 'daine', title: 'PQC', color: '#8fb6e6', ink: '#0f1d33', video: 'PuQJ4XEKpoU', apple: 6769934424 },
+  { artist: 'fakemink', title: 'Night, Blooming Jasmine.', color: '#22305a', ink: '#fff', video: 'o3HWW9wxRWE', apple: 6804862326 },
+  { artist: 'Tove Lo', title: 'Blood In Your Eyes', color: '#a51724', ink: '#fff', video: 'UqdOZmMQfSk', apple: 6839092005 },
 ];
