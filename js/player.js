@@ -6,9 +6,9 @@ const flat = (t) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 async function lookup(r) {
   for (const country of ['US', 'FR']) {
     try {
-      const res = await fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term: `${r.artist} ${r.title}`, entity: 'song', limit: 25, country }));
+      const res = await fetch('https://itunes.apple.com/' + (r.apple ? 'lookup?' : 'search?') + new URLSearchParams(r.apple ? { id: r.apple, entity: 'song', country } : { term: `${r.artist} ${r.title}`, entity: 'song', limit: 25, country }));
       if (!res.ok) continue;
-      const hits = (await res.json()).results.filter((x) => x.previewUrl && flat(x.artistName).includes(flat(r.artist)) && flat(x.trackName).startsWith(flat(r.title)));
+      const hits = (await res.json()).results.filter((x) => x.previewUrl && x.trackName && flat(x.artistName).includes(flat(r.artist)) && flat(x.trackName).startsWith(flat(r.title)));
       const hit = hits.find((x) => x.trackExplicitness !== 'cleaned') || hits[0];
       if (hit) { r.preview = hit.previewUrl; r.cover = hit.artworkUrl100.replace('100x100', '600x600'); return; }
     } catch { return; }

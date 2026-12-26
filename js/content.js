@@ -35,13 +35,14 @@ export const GAMES = [
 ];
 
 // My records. video = the artist's or label's own upload on YouTube.
-// The cover and the 30 s extract are found on Apple's catalogue from the artist and title (js/player.js).
+// The cover and the 30 s extract are found on Apple's catalogue from the artist and title (js/player.js),
+// or from apple, its number there, when the search does not find it.
 export const RECORDS = [
   { artist: 'Camila Cabello', title: 'I LUV IT', color: '#8fc7e8', video: 'rDG-6Ue_Qbw' },
   { artist: 'Don Toliver', title: 'VOGUE', color: '#1c1c1f', ink: '#fff', video: '3WRzO0nFX4A' },
-  { artist: 'earfzilla', title: 'vintage vuitton', color: '#8a5a34', ink: '#fff', video: 'oR30PyN0CPg' },
+  { artist: 'earfzilla', title: 'vintage vuitton', color: '#8a5a34', ink: '#fff', video: 'oR30PyN0CPg', apple: '6813270355' },
   { artist: 'campthehills', title: 'freedom', color: '#5f7f5a', ink: '#fff', video: 'hPakgCdTGAA' },
   { artist: 'daine', title: 'PQC', color: '#e85c9b', video: 'PuQJ4XEKpoU' },
-  { artist: 'fakemink', title: 'Night, Blooming Jasmine.', color: '#26345c', ink: '#fff', video: 'o3HWW9wxRWE' },
-  { artist: 'Tove Lo', title: 'Blood In Your Eyes', color: '#c0202b', ink: '#fff', video: 'UqdOZmMQfSk' },
+  { artist: 'fakemink', title: 'Night, Blooming Jasmine.', color: '#26345c', ink: '#fff', video: 'o3HWW9wxRWE', apple: '6804862326,6804863659' },
+  { artist: 'Tove Lo', title: 'Blood In Your Eyes', color: '#c0202b', ink: '#fff', video: 'UqdOZmMQfSk', apple: '6839092005,6831700338' },
 ];
