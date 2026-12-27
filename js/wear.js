@@ -76,8 +76,8 @@ export function setupWear() {
     // The photo, in pixels: the middle of the object after the desk has turned it
     const ox = (K.on[0] - .5) * w, oy = (K.on[1] - .5) * h, px = it.left + it.width / 2 + ox * Math.cos(turn) - oy * Math.sin(turn), py = it.top + it.height / 2 + ox * Math.sin(turn) + oy * Math.cos(turn), far = H / (2 * tan * K.on[2] * w);
     const a = soft(part(t, 0, .44)), b = part(t, .5, 1), c = b * b * (3 - 2 * b), away = Math.max(kind === 'headphones' ? 5.4 : 4.6, 1.5 / (tan * (W / H))), hang = Math.sin(part(t, .3, .7) * PI);
-    let x = lerp(((px - W / 2) / H) * 2 * tan * far, 0, a), y = lerp((-(py - H / 2) / H) * 2 * tan * far, 0, a), z = -lerp(far, away, a), rx, rz = -turn * (1 - a), ry = 0, fov = lerp(35, 84, c);
-    if (kind === 'headphones') { y = lerp(y, .86, c) - (1 - c) * a * -.12; z = lerp(z, -.08, c); rx = -.3 * hang; ry = Math.sin(part(t, .12, .75) * PI) * .32; o.set(soft(part(t, .16, .56)), Math.sin(part(t, .36, 1) * PI) * 1.3); }
+    let x = lerp(((px - W / 2) / H) * 2 * tan * far, 0, a), y = lerp((-(py - H / 2) / H) * 2 * tan * far, 0, a), z = -lerp(far, away, a), rx, rz = -turn * (1 - a), ry = 0, fov = lerp(35, 2 * Math.atan((Math.tan(rad(42)) * 1.45) / Math.max(1.45, W / H)) / rad(1), c); // a wider screen must not show more of the cups
+    if (kind === 'headphones') { y = lerp(y, .86, c) - (1 - c) * a * -.12; z = lerp(z, -.095, c); rx = -.3 * hang; ry = Math.sin(part(t, .12, .75) * PI) * .32; o.set(soft(part(t, .16, .56)), Math.sin(part(t, .36, 1) * PI) * 1.3); }
     else { rx = lerp(K.turn, 0, soft(part(t, .12, .6))) - .1 * hang; ry = Math.sin(part(t, .1, .7) * PI) * -.2; y = lerp(y, -.03, c) + (1 - c) * a * .1; z = lerp(z, -.2, c); }
     o.root.position.set(x, y, z); o.root.rotation.set(rx, ry, rz, 'ZYX'); camera.fov = fov; camera.updateProjectionMatrix(); gl.render(scene, camera);
     const near = kind === 'glasses' ? part(t, .8, .97) : part(t, .86, 1); canvas.style.opacity = kind === 'glasses' ? 1 - near : part(t, 0, .05); canvas.style.filter = near > .01 ? `blur(${(near * (kind === 'glasses' ? 16 : 5)).toFixed(1)}px)` : '';
@@ -88,7 +88,9 @@ export function setupWear() {
     }
   };
   const run = (from, to, ms, each) => new Promise((done) => { const t0 = performance.now(); cancelAnimationFrame(raf); const step = (n) => { const p = clamp((n - t0) / ms, 0, 1), t = lerp(from, to, p); draw(t); each?.(t); if (p < 1) raf = requestAnimationFrame(step); else done(); }; step(t0); });
-  const raise = () => { if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); };
+  // Once worn it moves inside the window, under the close button. To fly it has to be above everything
+  const settle = (d) => { box.hidePopover(); box.popover = null; d.append(box); };
+  const raise = () => { if (!box.popover) { box.popover = 'manual'; document.body.append(box); } if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); };
   addEventListener('resize', () => { if (now?.rest) { size(); draw(1); } });
 
   return {
@@ -102,10 +104,10 @@ export function setupWear() {
       now.shade = pic.animate([{ filter: 'brightness(1) blur(0px)', opacity: 1 }, { filter: 'brightness(0) blur(8px)', opacity: .3, offset: .22 }, { filter: 'brightness(0) blur(26px)', opacity: 0 }], { duration: K.time * .5, fill: 'forwards', easing: 'linear', id: 'shade' });
       let shown = false, hit = false, keep = true;
       await run(0, 1, K.time, (t) => { if (!shown && t > K.show) { shown = true; keep = open() !== false; if (keep) raise(); } if (!hit && t > .9) { hit = true; bump(kind === 'glasses' ? 210 : 105, kind === 'glasses' ? .04 : .16); } });
-      now.rest = true; if (!keep) await this.off(() => {}); return true;
+      now.rest = true; if (!keep) await this.off(() => {}); else { const d = document.querySelector('dialog[open]'); if (d) settle(d); } return true;
     },
     async off(close) {
-      if (!now) return close(); const { kind, el, shade } = now, K = KINDS[kind], mid = K.time * .55 * .5; now.rest = false; bump(kind === 'glasses' ? 160 : 80, .05); close(mid);
+      if (!now) return close(); const { kind, el, shade } = now, K = KINDS[kind], mid = K.time * .55 * .5; now.rest = false; raise(); bump(kind === 'glasses' ? 160 : 80, .05); close(mid);
       await run(1, 0, K.time * .62, (t) => { shade.pause(); shade.currentTime = Math.min(1, t * 2) * K.time * .5; }); shade.cancel(); box.hidePopover(); now = null; el.firstChild.style.opacity = '';
     },
   };
