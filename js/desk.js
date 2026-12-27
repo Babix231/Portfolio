@@ -8,12 +8,12 @@ export function setupDesk(root, open) {
   const pic = (cls, src) => `<div class="in ${cls}"><img src="${src}" alt="" draggable="false"></div>`;
   const items = THINGS.map((t, n) => {
     const photo = t.photo && PHOTOS.find((p) => p.id === t.photo);
-    const el = document.createElement('a'), id = photo ? 'places' : t.open;
-    el.className = 'thing'; el.href = '#' + id;
+    const el = document.createElement(t.plush ? 'button' : 'a'), id = photo ? 'places' : t.open;
+    el.className = 'thing' + (t.sleeve ? ' waiting' : t.plush ? ' plush' : ''); if (id) el.href = '#' + id;
     const name = photo ? photo.where : t.name;
     el.setAttribute('aria-label', name);
     const inner = photo ? pic('print', photo.src) : t.print ? pic('print', t.print)
-      : t.player ? '<div class="in handy"><div class="mini"><i class="glow"></i><i class="art"></i><b></b><em></em><u></u></div></div>'
+      : t.sleeve ? '<div class="in jacket"></div>' : t.plush ? '<div class="in"><img src="assets/frog.webp" alt="" draggable="false"><img src="assets/frog-mad.webp" alt="" draggable="false"></div>'
       : `<img class="in" src="assets/${t.img}.webp" alt="" draggable="false">`;
     el.innerHTML = `${inner}<span></span>`; el.lastChild.textContent = name;
     if (!calm) el.firstChild.style.animation = `land .5s cubic-bezier(.23,1,.32,1) ${n * 38}ms backwards`;
@@ -43,7 +43,7 @@ export function setupDesk(root, open) {
     };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('dragstart', (e) => e.preventDefault());
-    el.addEventListener('click', (e) => { e.preventDefault(); if (moved) moved = false; else open(id, el, photo ? photo.id : t.arg); });
+    el.addEventListener('click', (e) => { e.preventDefault(); if (moved) moved = false; else if (t.plush) api.poke?.(); else open(id, el, photo ? photo.id : t.arg); });
     return it;
   });
   const put = (it) => { it.el.style.transform = `translate(${it.x + it.dx}px,${it.y + it.dy}px) rotate(${it.r + it.spin}deg)`; };
@@ -77,4 +77,23 @@ export function setupDesk(root, open) {
     was = tall;
   };
   new ResizeObserver(layout).observe(desk); layout();
+
+  const api = {
+    root, frog: root.querySelector('.plush'), poke: null,
+    // Everything gets pushed away from a point
+    shove(x, y) {
+      for (const it of items) {
+        if (it.t.plush || !it.el.offsetWidth) continue;
+        const cx = it.x + it.dx + it.el.offsetWidth / 2 - x, cy = it.y + it.dy + it.el.offsetHeight / 2 - y, d = Math.hypot(cx, cy) || 1, f = 2.6 * Math.exp(-d / 900);
+        cancelAnimationFrame(it.raf); it.vx = (cx / d) * f; it.vy = (cy / d) * f - 0.2; slide(it);
+      }
+    },
+    // And comes back to its place
+    tidy() {
+      const t0 = performance.now(), from = items.map((it) => { cancelAnimationFrame(it.raf); return [it.dx, it.dy, it.spin]; });
+      const step = (now) => { const p = Math.min(1, Math.max(0, (now - t0) / 1000)), k = 1 - (p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2); items.forEach((it, i) => { [it.dx, it.dy, it.spin] = from[i].map((v) => v * k); put(it); }); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    },
+  };
+  return api;
 }

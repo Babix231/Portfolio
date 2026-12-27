@@ -1,5 +1,5 @@
 // The music player: covers you flick through, a background made of the cover, and light that follows the sound.
-// It keeps playing when the window closes, and shows on the phone on the desk.
+// It keeps playing when the window closes, and the sleeve of the song lies on the desk.
 import { RECORDS } from './content.js';
 const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The covers go round in a circle: distance the short way
@@ -9,7 +9,7 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 
 export function setupPlayer() {
   const audio = new Audio(); audio.preload = 'none'; audio.crossOrigin = 'anonymous';
-  const app = $('app'), flow = $('flow'), mini = document.querySelector('.mini'), seek = $('m-seek'), wave = $('m-wave');
+  const app = $('app'), flow = $('flow'), jacket = document.querySelector('.jacket'), seek = $('m-seek'), wave = $('m-wave');
   let now = 0, playing = false, dragging = false, pos = 0, ctx, analyser, bins, beat = 0, grab = null;
 
   // One request to Apple's public catalogue: official 30 s extracts and covers
@@ -33,12 +33,11 @@ export function setupPlayer() {
   const show = () => {
     const r = RECORDS[now];
     $('m-title').textContent = r.title; $('m-artist').textContent = r.artist; $('m-yt').href = `https://www.youtube.com/watch?v=${r.video}`;
-    mini.querySelector('b').textContent = r.title; mini.querySelector('em').textContent = r.artist; mini.style.setProperty('--c', r.color);
-    for (const el of mini.querySelectorAll('i')) el.style.backgroundImage = r.cover ? `url(${r.cover})` : '';
+    jacket.style.setProperty('--c', r.color); jacket.style.backgroundImage = r.cover ? `url(${r.cover})` : ''; jacket.nextElementSibling.textContent = `${r.title}, ${r.artist}`;
     sleeves.forEach((b, i) => { if (i === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     drawWave(); peaks(r);
   };
-  const state = (on) => { playing = on; for (const el of [app, mini]) el.classList.toggle('playing', on); $('m-play').setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+  const state = (on) => { playing = on; for (const el of [app, jacket]) el.classList.toggle('playing', on); if (on) started = true; $('m-play').setAttribute('aria-label', on ? 'Pause' : 'Play'); };
   const note = (t) => { $('m-note').textContent = t; };
 
   // The real shape of the extract
@@ -65,9 +64,21 @@ export function setupPlayer() {
     }
   };
 
+  // Volume. It goes through the sound graph because iPhones ignore audio.volume
+  let vol = 35, before = 35, gain = null, started = false;
+  try { const v = localStorage.getItem('volume'); if (v !== null) vol = clamp(+v || 0, 0, 100); } catch { /* private mode */ }
+  const setVol = (v) => {
+    vol = v; const k = (v / 100) ** 2; if (gain) gain.gain.setTargetAtTime(k, ctx.currentTime, 0.02); else audio.volume = k;
+    $('m-vol').value = v; $('m-vol').style.setProperty('--p', v + '%'); $('m-mute').dataset.level = v === 0 ? 0 : v < 50 ? 1 : 2; $('m-mute').setAttribute('aria-label', v ? 'Mute' : 'Unmute');
+    try { localStorage.setItem('volume', v); } catch { /* private mode */ }
+  };
+  $('m-vol').oninput = (e) => setVol(+e.target.value); $('m-mute').onclick = () => { if (vol) { before = vol; setVol(0); } else setVol(before || 35); };
+  // The sleeve lands on the desk once a song has been chosen
+  app.closest('dialog').addEventListener('close', () => { const t = jacket.closest('.thing'); if (!started || !t.classList.contains('waiting')) return; setTimeout(() => { t.classList.remove('waiting'); if (!calm) jacket.animate([{ opacity: 0, transform: 'translateY(-90px) scale(1.25) rotate(9deg)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.23,1,.32,1)' }); }, 420); });
+
   const listen = () => {
     if (ctx) return ctx.resume();
-    try { ctx = new AudioContext(); analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.72; bins = new Uint8Array(analyser.frequencyBinCount); ctx.createMediaElementSource(audio).connect(analyser); analyser.connect(ctx.destination); } catch { ctx = null; }
+    try { ctx = new AudioContext(); analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.72; bins = new Uint8Array(analyser.frequencyBinCount); ctx.createMediaElementSource(audio).connect(analyser); gain = ctx.createGain(); analyser.connect(gain).connect(ctx.destination); setVol(vol); } catch { ctx = null; }
   };
   async function play(i = now) {
     if (i !== now || !audio.src) { audio.pause(); audio.removeAttribute('src'); now = i; seek.value = 0; progress(); show(); }
@@ -86,14 +97,14 @@ export function setupPlayer() {
   const progress = () => {
     const d = audio.duration || 30, t = dragging ? +seek.value : audio.currentTime || 0;
     seek.max = d; if (!dragging) seek.value = t;
-    $('m-t').textContent = mmss(t); $('m-d').textContent = mmss(d); mini.style.setProperty('--p', (t / d) * 100 + '%');
+    $('m-t').textContent = mmss(t); $('m-d').textContent = mmss(d);
   };
   $('m-play').onclick = toggle; $('m-prev').onclick = () => step(-1); $('m-next').onclick = () => step(1);
   seek.oninput = () => { dragging = true; progress(); drawWave(); };
   seek.onchange = () => { if (audio.src) audio.currentTime = +seek.value; dragging = false; };
   audio.ontimeupdate = progress; audio.onended = () => step(1);
   app.closest('dialog').addEventListener('keydown', (e) => {
-    if (e.target === seek) return;
+    if (e.target === seek || e.target === $('m-vol')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
     else if (e.key === ' ' && !e.target.closest('button,a')) { e.preventDefault(); toggle(); }
   });
@@ -129,7 +140,7 @@ export function setupPlayer() {
     requestAnimationFrame(tick);
     const dt = clamp((t - last) / 1000, 0, 0.05); last = t;
     if (analyser && playing) { analyser.getByteFrequencyData(bins); let s = 0; for (let i = 1; i < 7; i++) s += bins[i]; beat += (clamp((s / 6 / 255 - 0.45) * 1.9, 0, 1) - beat) * 0.35; } else beat *= 0.93;
-    mini.style.setProperty('--b', (calm ? 0 : beat).toFixed(3));
+    if (playing) jacket.style.setProperty('--b', (calm ? 0 : beat).toFixed(3));
     if (!app.seen) return;
     if (!grab?.moved || grab.done) pos += wrap(now - pos) * (calm ? 1 : 1 - Math.exp(-9 * dt));
     const size = sleeves[0].offsetWidth, narrow = flow.clientWidth < 700;
@@ -147,5 +158,6 @@ export function setupPlayer() {
   };
   requestAnimationFrame(tick);
   new ResizeObserver(drawWave).observe(wave);
+  setVol(vol);
   show();
 }

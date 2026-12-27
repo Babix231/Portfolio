@@ -1,8 +1,11 @@
 import { setupDesk } from './desk.js';
+import { setupPlush } from './plush.js';
 import { setupViews } from './views.js';
 import { setupPlayer } from './player.js';
 import { setupWorlds } from './worlds.js';
 import { setupTrip } from './globe.js';
+import { setupSki } from './ski.js';
+import { setupName } from './name.js';
 import { snake } from './toys.js';
 import { tracer } from './tracer.js';
 
@@ -16,7 +19,8 @@ const watch = (el, first) => {
 
 let world, trip;
 const views = setupViews((id, arg) => { if (id === 'games') world(arg); if (id === 'places') trip.show(arg); });
-setupDesk($('things'), views.open);
+const desk = setupDesk($('things'), views.open);
+desk.poke = setupPlush(desk.frog, desk);
 setupPlayer();
 world = setupWorlds($); trip = setupTrip($);
 watch($('app')); watch($('worlds'));
@@ -34,6 +38,8 @@ const skins = [];
 const game = snake($('snake'), $('pad'), (i) => { $('arcade').dataset.skin = i; skins.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); });
 game.names.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.textContent = n; b.setAttribute('aria-pressed', i === 1); b.onclick = () => game.setSkin(i); skins.push(b); $('skins').append(b); });
 watch($('snake'));
+watch($('ski'), () => setupSki($('ski'), { score: $('k-score'), best: $('k-best') }));
+setupName(document.querySelector('.poster .name'));
 $('arcade').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { $('arcade').style.setProperty('--tx', (0.5 - e.clientY / innerHeight) * 9 + 'deg'); $('arcade').style.setProperty('--ty', (e.clientX / innerWidth - 0.3) * 13 + 'deg'); } });
 
 views.start();

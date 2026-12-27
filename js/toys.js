@@ -1,23 +1,4 @@
-// The small things that run inside a panel. Each returns a stop function.
-
-// Character sheets: 7 x 6 frames, 24 idle then 18 for the reaction.
-export function mascot(canvas, sheet) {
-  const ctx = canvas.getContext('2d'), img = new Image();
-  let raf, start = 0, react = false, was = -1;
-  const draw = (now) => {
-    raf = requestAnimationFrame(draw);
-    if (!img.naturalWidth) return;
-    const w = sheet.w, h = img.naturalHeight / 6, t = (now - start) / 1000;
-    if (canvas.width !== w) { canvas.width = w; canvas.height = h; }
-    if (react && t >= sheet.re * 2) react = false;
-    const f = react ? 24 + Math.floor((t / sheet.re) * 18) % 18 : Math.floor((t / sheet.idle) * 24) % 24;
-    if (f === was) return;
-    was = f; ctx.clearRect(0, 0, w, h);
-    ctx.drawImage(img, (f % 7) * w, Math.floor(f / 7) * h, w, h, 0, 0, w, h);
-  };
-  img.src = sheet.src; raf = requestAnimationFrame(draw);
-  return { poke() { react = true; start = performance.now(); }, stop() { cancelAnimationFrame(raf); } };
-}
+// Snake, drawn three ways.
 
 export function snake(canvas, pad, onSkin) {
   const W = 18, H = 16, S = 40, g = canvas.getContext('2d');
