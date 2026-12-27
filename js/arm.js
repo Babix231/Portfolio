@@ -62,6 +62,10 @@ export async function loadArm(url) {
     const e = Math.acos(clamp((UPPER * UPPER + FORE * FORE - d * d) / (2 * UPPER * FORE), -1, 1));
     return { yaw: a - Math.atan2(SIDE, -reach), shoulder: lift + s, roll: Math.PI / 2, elbow: Math.PI - e };
   };
+  // Pull the joints apart so the gears show. t from 0 to 1
+  const explode = (t) => {
+    yaw.position.y = t * 0.95; shoulder.position.x = t * 1.05; roll.position.z = 0.3 - t * 0.95; elbow.position.z = -2.8 - t * 0.75;
+  };
   const tipWorld = (v) => tip.getWorldPosition(v);
-  return { root, pose, apply, solve, tipWorld };
+  return { root, explode, pose, apply, solve, tipWorld };
 }
