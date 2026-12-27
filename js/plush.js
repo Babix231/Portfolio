@@ -1,10 +1,11 @@
 // The frog on the desk. It asked not to be touched.
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, WORDS = ['hey', 'don’t', 'touch', 'MEEE!!'];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, WORDS = ['Please', 'don’t', 'touch', 'me.'];
 
 export function setupPlush(el, desk) {
   const pic = el.querySelector('.in'), img = pic.querySelectorAll('img'), sky = document.createElement('canvas'), g = sky.getContext('2d');
   sky.className = 'frogs'; sky.setAttribute('aria-hidden', 'true'); desk.root.after(sky);
   let hits = 0, idle = 0, frogs = [], raf = 0, last = 0, gone = false, ctx = null, minis = null;
+  document.fonts.load('40px Bodoni').catch(() => {});
   const squeak = (k) => {
     try {
       ctx ||= new AudioContext(); ctx.resume(); const o = ctx.createOscillator(), v = ctx.createGain(), t = ctx.currentTime, f = 420 + Math.min(k, 13) * 55; o.type = 'triangle';
@@ -13,9 +14,9 @@ export function setupPlush(el, desk) {
     } catch { /* silent frog */ }
   };
   const say = (text, x, y, size, long) => {
-    const s = document.createElement('b'); s.className = 'shout'; s.textContent = text; s.style.fontSize = size + 'px'; s.style.left = x + 'px'; s.style.top = y + 'px'; desk.root.after(s);
-    const r = (Math.random() - 0.5) * 16;
-    s.animate([{ opacity: 0, transform: `translate(-50%,-50%) scale(.5) rotate(${r}deg)` }, { opacity: 1, transform: `translate(-50%,-62%) scale(1.08) rotate(${r}deg)`, offset: 0.14 }, { opacity: 1, transform: `translate(-50%,-75%) scale(1) rotate(${r}deg)`, offset: 0.62 }, { opacity: 0, transform: `translate(-50%,-120%) scale(.96) rotate(${r}deg)` }], { duration: long || 1050, easing: 'ease-out' }).onfinish = () => s.remove();
+    document.querySelectorAll('.shout').forEach((e) => e.remove()); const s = document.createElement('b'); s.className = 'shout'; s.textContent = text; s.style.fontSize = size + 'px'; s.style.left = x + 'px'; s.style.top = y + 'px'; desk.root.after(s);
+    // The frogs panic, the words never do
+    s.animate([{ opacity: 0, transform: 'translate(-50%,-70%)' }, { opacity: 1, transform: 'translate(-50%,-100%)', offset: 0.16 }, { opacity: 1, transform: 'translate(-50%,-100%)', offset: 0.7 }, { opacity: 0, transform: 'translate(-50%,-108%)' }], { duration: long || 950, easing: 'cubic-bezier(.23,1,.32,1)' }).onfinish = () => s.remove();
   };
   const tick = (t) => {
     const W = innerWidth, H = innerHeight, dt = Math.min(0.04, Math.max(0, (t - last) / 1000)); last = t;
@@ -36,7 +37,8 @@ export function setupPlush(el, desk) {
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
   };
   const finale = (x, y) => {
-    gone = true; say('I SAID DON’T TOUCH ME', innerWidth / 2, innerHeight * 0.45, Math.min(innerWidth * 0.085, 120), 2300); squeak(18);
+    gone = true; const veil = document.createElement('div'); veil.className = 'hush'; desk.root.after(veil); veil.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.12 }, { opacity: 0.95, offset: 0.75 }, { opacity: 0 }], { duration: 2700, easing: 'ease-out' }).onfinish = () => veil.remove();
+    say('I said don’t touch me.', innerWidth / 2, innerHeight * 0.56, Math.min(innerWidth * 0.098, 150), 2700); squeak(18);
     burst(x, y, 260, 1250); desk.shove(x, y);
     pic.animate([{ transform: 'none' }, { transform: 'translateY(-60px) rotate(-14deg)', offset: 0.25 }, { transform: 'translateY(120vh) rotate(260deg)' }], { duration: 900, easing: 'cubic-bezier(.4,0,.7,.4)', fill: 'forwards' }).onfinish = (e) => {
       setTimeout(() => {
@@ -51,7 +53,7 @@ export function setupPlush(el, desk) {
     const b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
     if (hits >= 13 && !calm) return finale(x, y);
     squeak(hits); el.classList.toggle('mad', hits > 7);
-    say(WORDS[(hits - 1) % 4], x + (Math.random() - 0.5) * 40, b.top - 6, 24 + hits * 3.2 + ((hits - 1) % 4 === 3 ? 12 : 0));
+    say(WORDS[(hits - 1) % 4], x, b.top - 8, 40 + hits * 3);
     burst(x, y, 5 + hits * 5, 480 + hits * 45);
     if (!calm) pic.animate([{ transform: 'none' }, { transform: 'scale(1.18,.78) translateY(12%)', offset: 0.25 }, { transform: `scale(.92,1.12) rotate(${hits % 2 ? 6 : -6}deg)`, offset: 0.6 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
   };

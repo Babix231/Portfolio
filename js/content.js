@@ -2,11 +2,14 @@
 
 // Photos, in the order of the trip. at = latitude, longitude
 export const PHOTOS = [
+  { id: 'shibuya', src: 'assets/p-shibuya.webp', r: .75, where: 'Shibuya', when: 'Tokyo, May 2023', at: [35.66, 139.7] },
   { id: 'kl', src: 'assets/p-kl.webp', r: .75, where: 'Kuala Lumpur', when: 'June 2025', at: [3, 101.7] },
+  { id: 'singapore', src: 'assets/p-singapore.webp', r: .75, where: 'Singapore', when: 'June 2025', at: [1.3, 103.8] },
   { id: 'shanghai', src: 'assets/p-shanghai.webp', r: .75, where: 'Shanghai', when: 'June 2025', at: [31.2, 121.5] },
   { id: 'algiers', src: 'assets/p-algiers.webp', r: 1000 / 1280, where: 'Algiers', when: 'November 2025', at: [36.7, 3.1] },
   { id: 'tokyo', src: 'assets/p-tokyo.webp', r: .75, where: 'Tokyo', when: 'January 2026', at: [35.7, 139.8] },
   { id: 'midi', src: 'assets/p-midi.webp', r: 1000 / 1303, where: 'Aiguille du Midi', when: 'February 2026, 3,775 m up', at: [45.9, 6.9] },
+  { id: 'hanoi', src: 'assets/p-hanoi.webp', r: .75, where: 'Hanoi', when: 'April 2026', at: [21, 105.9] },
 ];
 
 // Things on the desk. open = the world it opens. wide and tall = [x %, y %, width, turn].
@@ -17,6 +20,7 @@ export const THINGS = [
   { photo: 'midi', wide: [6, 27, 17.5, -4], tall: [5, 55, 35, -5] },
   { photo: 'shanghai', wide: [85, 40, 12, 6], tall: [57, 57, 24, 6] },
   { photo: 'algiers', wide: [27.5, 74, 11.5, 5], tall: null },
+  { photo: 'hanoi', wide: [91.5, 67, 11, -7], tall: null },
   { img: 's-dinky', ratio: .7, name: 'Dinky Arcade', open: 'games', arg: 'dinky-arcade', wide: [92.500, 24, 6, 8], tall: null },
   { img: 'o-handheld', ratio: 922 / 1164, name: 'Snake', open: 'snake', wide: [-1.5, 71, 14, 11], tall: [73, 77, 34, 9] },
   { img: 'o-cube', ratio: 620 / 632, name: 'Ray tracer', open: 'raytracer', wide: [16, 80, 10.5, -8], tall: [62, 90, 21, 0] },
@@ -26,7 +30,7 @@ export const THINGS = [
   { img: 's-me', ratio: 0.572, name: 'About me', open: 'about', wide: [70.500, 64, 8.8, -4], tall: [39.500, 61, 15, 4] },
   { img: 'o-glasses', ratio: 760 / 489, name: 'About me', open: 'about', wide: [29, 2, 15.5, 7], tall: null },
   { img: 's-llama', ratio: .77, name: 'Loco Llama', open: 'games', arg: 'loco-llama', wide: [19.5, 11, 7, -9], tall: [60, 45, 16, 7] },
-  { img: 's-grump', ratio: .82, name: 'Just a Grump', open: 'games', arg: 'just-a-grump', wide: [82, 75, 10, 7], tall: null },
+  { img: 's-grump', ratio: .82, name: 'Just a Grump', open: 'games', arg: 'just-a-grump', wide: [80, 77, 9.5, 7], tall: null },
   { img: 's-gorp', ratio: .79, name: 'Crop Circle', open: 'games', arg: 'crop-circle', wide: [64, 17, 7, 8], tall: null },
 ];
 

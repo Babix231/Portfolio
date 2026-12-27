@@ -28,10 +28,15 @@ watch($('globe'), () => trip.start().catch((e) => { console.error(e); $('globe')
 watch($('arm3d'), () => import('./arm3d.js').then((m) => m.armViewer($('arm3d'), $('joints'), $('apart'))).catch((e) => {
   console.error(e); $('arm3d').hidden = $('apart').hidden = true; $('joints').textContent = 'The 3D view could not start on this device.';
 }));
-watch($('rays'), () => {
+// The ray tracer gets ready while you are still at the desk, so it opens already lit
+let lit = false;
+const light = () => {
+  if (lit) return; lit = true;
   let ok = false; try { ok = tracer($('rays'), { note: $('passes'), mats: $('mats'), sun: $('sun') }); } catch (e) { console.error(e); }
   if (!ok) $('passes').textContent = 'This graphics card can’t run it';
-});
+};
+watch($('rays'), light);
+addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(light), 1200));
 
 // Snake: the whole room takes the look of the renderer
 const skins = [];

@@ -10,6 +10,10 @@ vec3 sky(vec3 d, bool direct){ float h=max(d.y,0.); vec3 c=mix(mix(vec3(.62,.8,1
 struct H{ float t; vec3 n; vec3 c; int m; bool in_; };
 void ball(vec3 o_, vec3 d, vec3 c, float r, int m, vec3 col, inout H h){ vec3 p=o_-c; float b=dot(p,d), q=b*b-dot(p,p)+r*r; if(q<0.) return; q=sqrt(q); float t=-b-q; bool i=false; if(t<1e-3){ t=-b+q; i=true; } if(t<1e-3||t>h.t) return; h.t=t; h.n=(p+d*t)/r; if(i) h.n=-h.n; h.c=col; h.m=m; h.in_=i; }
 vec3 face(vec3 n){ if(n.x>.5) return vec3(.02,.36,.1); if(n.x<-.5) return vec3(.02,.1,.55); if(n.y>.5) return vec3(.9); if(n.y<-.5) return vec3(.95,.72,.02); if(n.z>.5) return vec3(.68,.02,.03); return vec3(.95,.24,.01); }
+bool clear(vec3 c, float r, vec3 o_, vec3 d){ vec3 p=o_-c; float b=dot(p,d), q=b*b-dot(p,p)+r*r; return q<0.||sqrt(q)-b<1e-3; }
+// Is the sun visible from here? Cheaper than a full hit
+bool lit(vec3 o_, vec3 d){ vec3 iv=1./d, a=(-1.-o_)*iv, b=(1.-o_)*iv, lo=min(a,b), hi=max(a,b); float n=max(max(lo.x,lo.y),lo.z), f=min(min(hi.x,hi.y),hi.z);
+  return !(n<f&&f>1e-3)&&clear(vec3(-2.15,-.25,.75),.75,o_,d)&&clear(vec3(1.85,-.55,1.55),.45,o_,d)&&clear(vec3(-.95,-.72,2.),.28,o_,d)&&clear(vec3(2.7,-.2,-1.1),.8,o_,d); }
 H hit(vec3 o_, vec3 d){
   H h; h.t=1e9; h.m=-1; h.in_=false; h.n=vec3(0.); h.c=vec3(0.);
   if(d.y<0.){ float t=(-1.-o_.y)/d.y; if(t>1e-3){ h.t=t; h.n=vec3(0,1,0); vec3 p=o_+d*t; float k=mod(floor(p.x*.8)+floor(p.z*.8),2.); h.c=mix(vec3(.045,.06,.19),vec3(.74,.76,.78),k); h.m=0; } }
@@ -23,32 +27,42 @@ void main(){
   ivec2 px=ivec2(gl_FragCoord.xy); s=uint(px.x)*1973u+uint(px.y)*9277u+uint(frame)*26699u+1u; rnd(); rnd();
   vec2 uv=((gl_FragCoord.xy+vec2(rnd(),rnd())-.5)/res-.5+shift)*vec2(res.x/res.y,1.)*.78;
   vec3 d=normalize(fwd+right*uv.x+up*uv.y), p=eye, focus=p+d*length(eye)*.86; float a=rnd()*6.283, r=sqrt(rnd())*.035; p+=right*cos(a)*r+up*sin(a)*r; d=normalize(focus-p);
-  vec3 L=vec3(0.), T=vec3(1.); bool spec=true;
+  vec3 L=vec3(0.), T=vec3(1.); bool spec=true; float mark=0.;
   for(int i=0;i<7;i++){
-    H h=hit(p,d); if(h.m<0){ L+=T*min(sky(d,spec),vec3(20.)); break; }
+    H h=hit(p,d); if(i==0) mark=h.m<0?0.:1.+dot(h.c,vec3(3.,5.,7.))+dot(h.n,vec3(2.,3.,4.))+float(h.m)*2.+h.t*.25; if(h.m<0){ L+=T*min(sky(d,spec),vec3(20.)); break; }
     p+=d*h.t;
     if(h.m==3){ float c=min(-dot(d,h.n),1.), e=h.in_?1.5:1./1.5, f=.04+.96*pow(1.-c,5.); vec3 q=refract(d,h.n,e); if(h.in_) T*=exp(-h.t*vec3(.12,.05,.03)); if(dot(q,q)<.01||rnd()<f){ d=reflect(d,h.n); p+=h.n*2e-3; } else { d=q; p-=h.n*2e-3; } spec=true; continue; }
     if(h.m==2){ vec3 col=h.c.r>.9&&h.c.g>.5?h.c:vec3(.93); if(mat_==1&&length(h.c)<.03) col=vec3(.05); d=normalize(reflect(d,h.n)+dir()*.015); T*=col; p+=h.n*2e-3; spec=true; continue; }
     float f=(h.m==1?.04:.025)+.96*pow(1.-max(-dot(d,h.n),0.),5.)*(h.m==1?.9:.5); p+=h.n*2e-3;
     if(rnd()<f){ d=normalize(reflect(d,h.n)+dir()*(h.m==1?.04:.12)); spec=true; continue; }
-    T*=h.c; vec3 l=normalize(sun+dir()*.045); float k=dot(l,h.n); if(k>0.&&sun.y>0.&&hit(p,l).m<0) L+=T*k*mix(vec3(1.,.93,.82),vec3(1.,.5,.2),warm)*2.3;
+    T*=h.c; vec3 l=normalize(sun+dir()*.045); float k=dot(l,h.n); if(k>0.&&sun.y>0.&&lit(p,l)) L+=T*k*mix(vec3(1.,.93,.82),vec3(1.,.5,.2),warm)*2.3;
     d=normalize(h.n+dir()*.999); spec=false;
     if(i>2){ float q=max(T.r,max(T.g,T.b)); if(rnd()>q) break; T/=q; }
   }
   if(any(isnan(L))||any(isinf(L))) L=vec3(0.);
-  o=vec4(frame<1.?vec3(0.):texelFetch(prev,px,0).rgb,1.)+vec4(min(L,vec3(12.)),0.);
+  o=(frame<1.?vec4(0.):texelFetch(prev,px,0))+vec4(min(L,vec3(12.)),mark);
 }`;
 const SHOW = `#version 300 es
 precision highp float; uniform sampler2D prev; uniform float n; out vec4 o;
-void main(){ vec3 c=texelFetch(prev,ivec2(gl_FragCoord.xy),0).rgb/n; c*=.78; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
+// While there are few samples, borrow from neighbours that belong to the same surface
+void main(){ ivec2 p=ivec2(gl_FragCoord.xy), top=textureSize(prev,0)-1; vec4 m=texelFetch(prev,p,0)/n; vec3 c=m.rgb; float k=clamp(1.-n/32.,0.,1.);
+  if(k>0.){ vec3 a=c/(1.+c); float w=1.; c=a; for(int y=-2;y<=2;y++) for(int x=-2;x<=2;x++){ if(x==0&&y==0) continue; vec4 q=texelFetch(prev,clamp(p+ivec2(x,y),ivec2(0),top),0)/n; float g=k*exp(-float(x*x+y*y)*.14)*exp(-abs(q.a-m.a)*6.); c+=q.rgb/(1.+q.rgb)*g; w+=g; } c/=w; c=c/max(vec3(1.)-c,vec3(.02)); } c*=.78; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.); }`;
 
 export function tracer(canvas, { note, mats, sun }) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
   if (!gl || !gl.getExtension('EXT_color_buffer_float')) return false;
-  const prog = (f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.); }'], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); return p; };
-  const A = prog(FRAG), B = prog(SHOW), U = (p, n) => gl.getUniformLocation(p, n), MAX = 1200;
+  // Compiling can take seconds on some machines. Start both, let the driver work in its own thread, and ask only when it is done
+  const par = gl.getExtension('KHR_parallel_shader_compile');
+  const prog = (f) => { const p = gl.createProgram(); p.s = [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.); }'], [gl.FRAGMENT_SHADER, f]].map(([t, c]) => { const h = gl.createShader(t); gl.shaderSource(h, c); gl.compileShader(h); gl.attachShader(p, h); return h; }); gl.linkProgram(p); return p; };
+  const A = prog(FRAG), B = prog(SHOW), at = new Map(), U = (p, n) => { const k = (p === A ? 'a' : 'b') + n; if (!at.has(k)) at.set(k, gl.getUniformLocation(p, n)); return at.get(k); }, MAX = 1200;
+  let ready = false;
+  const check = () => {
+    if (par && !(gl.getProgramParameter(A, par.COMPLETION_STATUS_KHR) && gl.getProgramParameter(B, par.COMPLETION_STATUS_KHR))) return false;
+    for (const p of [A, B]) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(p.s.map((h) => gl.getShaderInfoLog(h)).join('')); note.textContent = 'This graphics card said no'; ready = null; return false; }
+    return ready = true;
+  };
   gl.bindVertexArray(gl.createVertexArray());
-  let W = 0, H = 0, tex = [], fb = [], frame = 0, yaw = 0.62, pitch = 0.2, mat = 0, drag = null, pace = 0, scale = 1;
+  let W = 0, H = 0, tex = [], fb = [], frame = 0, yaw = 0.62, pitch = 0.2, mat = 0, drag = null, passes = 1, fence = null, sent = 0, scale = Math.min(1, Math.sqrt(9e5 / (innerWidth * innerHeight)));
   const size = () => {
     const w = Math.max(2, Math.round(canvas.clientWidth * scale)), h = Math.max(2, Math.round(canvas.clientHeight * scale));
     if (w === W && h === H) return; W = canvas.width = w; H = canvas.height = h; tex.forEach((t) => gl.deleteTexture(t));
@@ -61,22 +75,27 @@ export function tracer(canvas, { note, mats, sun }) {
   canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => { if (!drag) return; yaw -= (e.clientX - drag[0]) * 0.006; pitch = Math.min(1.3, Math.max(-0.02, pitch + (e.clientY - drag[1]) * 0.005)); drag = [e.clientX, e.clientY]; frame = 0; });
   for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => { drag = null; });
-  let last = 0;
   const tick = (now) => {
     requestAnimationFrame(tick);
-    if (!canvas.seen) { last = 0; return; }
-    // Slow machine: trace fewer pixels rather than stutter
-    if (last) { pace = pace * 0.9 + (now - last) * 0.1; if (pace > 48 && scale > 0.4 && frame > 6) { scale *= 0.75; pace = 20; } } last = now;
+    if (ready === null) return; if (!ready && !check()) return;
+    if (!canvas.seen) return;
+    // Wait for the card to finish the last batch, and see how long it took: fast card, more samples each time; slow card, fewer pixels
+    if (fence) {
+      const st = gl.getSyncParameter(fence, gl.SYNC_STATUS); if (st !== gl.SIGNALED && now - sent < 1500) return;
+      const cost = now - sent; gl.deleteSync(fence); fence = null;
+      if (cost < 22) passes = Math.min(16, passes * 2); else if (cost > 36 && passes > 1) passes >>= 1; else if (cost > 70 && passes === 1 && scale > 0.45 && frame < 16 && !drag) scale *= 0.75;
+    }
     size(); if (frame >= MAX) return;
     const cp = Math.cos(pitch), wide = W > H, dist = wide ? 6.6 : 9.5, E = [Math.sin(yaw) * cp * dist, Math.sin(pitch) * dist + 0.05, Math.cos(yaw) * cp * dist], T = [0, -0.1, 0], f = E.map((v, i) => T[i] - v), fl = Math.hypot(...f); f.forEach((v, i) => { f[i] = v / fl; });
     const rl = Math.hypot(f[2], f[0]), r = [-f[2] / rl, 0, f[0] / rl], u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
-    const h = 1 - sun.value / 100, el = 0.07 + h * 1.05, s = [Math.cos(el) * -0.62, Math.sin(el), Math.cos(el) * 0.78], a = frame & 1;
-    gl.viewport(0, 0, W, H); gl.useProgram(A); gl.bindFramebuffer(gl.FRAMEBUFFER, fb[a]); gl.bindTexture(gl.TEXTURE_2D, tex[1 - a]);
+    const h = 1 - sun.value / 100, el = 0.07 + h * 1.05, s = [Math.cos(el) * -0.62, Math.sin(el), Math.cos(el) * 0.78], go = Math.min(passes, MAX - frame);
+    gl.viewport(0, 0, W, H); gl.useProgram(A);
     gl.uniform2f(U(A, 'res'), W, H); gl.uniform3f(U(A, 'eye'), ...E); gl.uniform3f(U(A, 'right'), ...r); gl.uniform3f(U(A, 'up'), ...u); gl.uniform3f(U(A, 'fwd'), ...f); gl.uniform3f(U(A, 'sun'), ...s);
-    gl.uniform1f(U(A, 'frame'), frame); gl.uniform1f(U(A, 'warm'), Math.pow(1 - h, 1.6)); gl.uniform1i(U(A, 'mat_'), mat); gl.uniform2f(U(A, 'shift'), wide ? 0.13 : 0, wide ? 0 : -0.16);
-    gl.drawArrays(gl.TRIANGLES, 0, 3); frame++;
+    gl.uniform1f(U(A, 'warm'), Math.pow(1 - h, 1.6)); gl.uniform1i(U(A, 'mat_'), mat); gl.uniform2f(U(A, 'shift'), wide ? 0.13 : 0, wide ? 0 : -0.16);
+    let a = 0; for (let k = 0; k < go; k++) { a = frame & 1; gl.bindFramebuffer(gl.FRAMEBUFFER, fb[a]); gl.bindTexture(gl.TEXTURE_2D, tex[1 - a]); gl.uniform1f(U(A, 'frame'), frame); gl.drawArrays(gl.TRIANGLES, 0, 3); frame++; }
     gl.useProgram(B); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, tex[a]); gl.uniform1f(U(B, 'n'), frame); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (frame % 10 === 0 || frame < 3) note.textContent = `${frame} samples per pixel`;
+    fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); sent = now;
+    note.textContent = `${frame} samples per pixel`;
   };
   requestAnimationFrame(tick);
   return true;
