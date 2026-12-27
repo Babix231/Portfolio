@@ -178,10 +178,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 
 /* About */
 #v-about{color:#fff}
-.poster{height:100%;background:#171b3c;position:relative;overflow:hidden}
-.poster .name{position:absolute;left:-1.500vw;top:-3vh;margin:0;max-width:none;font-size:min(42vw,74vh);font-weight:700;letter-spacing:-.065em;line-height:1;color:#2a3166;white-space:nowrap}
-.poster .side{left:60%;bottom:7vh;width:min(440px,34vw);font-size:17px}
+.poster{height:100%;background:#1f46a8;position:relative;overflow:hidden}
+.poster .name{position:absolute;left:-1.500vw;top:-1vh;margin:0;max-width:none;font-size:min(40vw,58vh);font-weight:700;letter-spacing:-.065em;line-height:1;color:#f3ead2;white-space:nowrap}
+.poster>img{position:absolute;left:33%;bottom:0;translate:-50% 0;height:94%;width:auto;max-width:none;filter:drop-shadow(0 14px 34px #0a1c4d73)}
+.poster .side{left:60%;top:53vh;width:min(440px,34vw);font-size:17px}
 
+@media(max-height:740px) and (min-aspect-ratio:1/1){.poster .side{top:52vh;font-size:14.500px}.poster .side h2{font-size:28px;margin-bottom:.35em}.poster .side p{margin-bottom:.7em}}
 @media(max-aspect-ratio:1/1),(max-width:760px){
   .view{overflow-y:auto}
   .side{width:auto;max-width:560px}
@@ -198,7 +200,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
   .lab .side{left:20px;right:20px;top:auto;bottom:14px;translate:0 0}.lab h2,.arcade h2{margin-bottom:.3em}.joint{font-size:14px}.joint input{height:34px}#joints{margin-bottom:8px}
   .arcade{height:auto;min-height:100%;padding:0 20px 28px}.console{position:relative;left:auto;top:auto;transform:none;height:auto;width:min(100%,46vh);margin:0 auto}.arcade .side{position:static;translate:0 0;margin:auto}
   .light .side{left:12px;right:12px;bottom:12px;width:auto;padding:18px 18px 8px}.light h2{font-size:24px;margin-bottom:.3em}.light p{font-size:15px;margin-bottom:.6em}
-  .poster{height:auto;min-height:100%;padding:38vh 20px 28px;overflow:clip}.poster .name{font-size:41vw;top:7vh;left:2vw}.poster .side{position:static;width:auto}
+  .poster{height:auto;min-height:100%;padding:62vh 20px 28px;overflow:clip}.poster .name{font-size:39vw;top:9vh;left:2vw}.poster>img{left:50%;top:9vh;bottom:auto;height:62vh}.poster .side{position:relative;left:auto;top:auto;width:auto;margin:0 -20px;padding:22px 20px 0;background:#1f46a8}
 }
 @media(max-aspect-ratio:1/1){
   .desk{--u:1vw;height:100svh;min-height:640px}

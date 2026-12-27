@@ -19,11 +19,12 @@ export const THINGS = [
   { photo: 'algiers', wide: [27.5, 74, 11.5, 5], tall: null },
   { img: 's-dinky', ratio: .7, name: 'Dinky Arcade', open: 'games', arg: 'dinky-arcade', wide: [41, 77, 7.2, -7], tall: null },
   { img: 'o-handheld', ratio: 922 / 1164, name: 'Snake', open: 'snake', wide: [-1.5, 71, 14, 11], tall: [73, 77, 34, 9] },
-  { img: 'o-cube', ratio: 620 / 632, name: 'Ray tracer', open: 'raytracer', wide: [16, 80, 10.5, -8], tall: [50, 88, 24, 0] },
-  { player: true, name: 'Music', open: 'music', wide: [54, 64.5, 10.6, 5], tall: [14, 75.500, 25, -4] },
+  { img: 'o-cube', ratio: 620 / 632, name: 'Ray tracer', open: 'raytracer', wide: [16, 80, 10.5, -8], tall: [62, 90, 21, 0] },
+  { player: true, name: 'Music', open: 'music', wide: [52, 64.5, 10.6, 5], tall: [14, 75.500, 25, -4] },
+  { img: 's-me', ratio: 0.572, name: 'About me', open: 'about', wide: [67.500, 61, 8.8, -4], tall: [44, 73.500, 18, 3] },
   { img: 'o-glasses', ratio: 760 / 489, name: 'About me', open: 'about', wide: [29, 2, 15.5, 7], tall: null },
   { img: 's-llama', ratio: .77, name: 'Loco Llama', open: 'games', arg: 'loco-llama', wide: [19.5, 11, 7, -9], tall: [40, 49, 20, 7] },
-  { img: 's-grump', ratio: .82, name: 'Just a Grump', open: 'games', arg: 'just-a-grump', wide: [77, 74, 10.5, 7], tall: null },
+  { img: 's-grump', ratio: .82, name: 'Just a Grump', open: 'games', arg: 'just-a-grump', wide: [79.500, 75, 10, 7], tall: null },
   { img: 's-gorp', ratio: .79, name: 'Crop Circle', open: 'games', arg: 'crop-circle', wide: [73.5, 24, 7, 8], tall: null },
 ];
 
