@@ -1,0 +1,3 @@
+Subsets of five letters (S, a, b, r, i) of Google Fonts families, under the SIL Open Font License 1.1 (https://openfontlicense.org):
+Anton, Pacifico, Press Start 2P, Monoton, Abril Fatface, Faster One, UnifrakturCook, Bungee Inline, Limelight, Rubik Wet Paint, Bowlby One.
+Permanent Marker is under the Apache License 2.0.
